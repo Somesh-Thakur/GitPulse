@@ -10,6 +10,7 @@
      1. CONSTANTS & DATA
      ══════════════════════════════════════════════════════════════════════════ */
   const STORAGE_KEY_HISTORY = "gitpulse_search_history_v1";
+  const STORAGE_KEY_TOUR = "gitpulse_tour_completed_v1";
   const MAX_HISTORY = 5;
 
   const LANGUAGE_COLORS = {
@@ -55,6 +56,7 @@
     errorType: null, // '404' | '403' | 'generic'
     apiLogs: [],
     searchHistory: [],
+    tourStep: 0, // 0 = inactive, 1 = search, 2 = reviewer hub, 3 = github link
   };
 
   /* ══════════════════════════════════════════════════════════════════════════
@@ -118,6 +120,21 @@
     drawerTabContents: document.querySelectorAll(".drawer-tab-content"),
     telemetryCount: document.getElementById("telemetry-count"),
     telemetryLogList: document.getElementById("telemetry-log-list"),
+
+    // Navbar items for Tour
+    btnStartTour: document.getElementById("btn-start-tour"),
+    navGithubLink: document.getElementById("nav-github-link"),
+
+    // Tour Overlay Elements
+    tourOverlay: document.getElementById("tour-overlay"),
+    tourBackdrop: document.getElementById("tour-backdrop"),
+    tourTooltip: document.getElementById("tour-tooltip"),
+    tourArrow: document.getElementById("tour-arrow"),
+    tourStepBadge: document.getElementById("tour-step-badge"),
+    tourTitle: document.getElementById("tour-title"),
+    tourDesc: document.getElementById("tour-desc"),
+    btnNextTour: document.getElementById("btn-next-tour"),
+    btnSkipTour: document.getElementById("btn-skip-tour"),
   };
 
   /* ══════════════════════════════════════════════════════════════════════════
@@ -253,7 +270,6 @@
      7. RENDERING LOGIC
      ══════════════════════════════════════════════════════════════════════════ */
   function renderState() {
-    // Hide all state containers first
     elements.stateLoading.classList.add("hidden");
     elements.stateError.classList.add("hidden");
     elements.stateSuccess.classList.add("hidden");
@@ -338,59 +354,59 @@
       elements.badgeHireable.classList.add("hidden");
     }
 
-    // Activity Heatmap
-    renderHeatmap(user.login);
+    // Fetch and render REAL Activity Heatmap
+    fetchAndRenderRealHeatmap(user.login);
 
     // Repositories Grid
     renderReposGrid(repos, user);
   }
 
-  /* ── Activity Heatmap Generator ── */
-  function renderHeatmap(username) {
+  /* ── Real Activity Heatmap Fetcher & Renderer ── */
+  async function fetchAndRenderRealHeatmap(username) {
     elements.heatmapGrid.innerHTML = "";
     elements.heatmapHoverInfo.textContent = "Hover over squares for details";
+    elements.heatmapTotal.innerHTML = `<span class="heatmap-count">...</span> loading contributions`;
 
-    // 52 weeks * 7 days
     const totalWeeks = 52;
     const now = new Date();
-    let totalCount = 0;
+    let daysMap = {};
+    let totalContributions = 0;
 
-    // Deterministic pseudo-hash for realistic fallback commit distribution
-    let hash = 0;
-    for (let i = 0; i < username.length; i++) {
-      hash = (hash << 5) - hash + username.charCodeAt(i);
-      hash |= 0;
+    try {
+      // Fetch accurate real GitHub contribution data
+      const res = await fetch(`https://github-contributions-api.jogruber.de/v4/${encodeURIComponent(username)}?y=last`);
+      if (res.ok) {
+        const data = await res.json();
+        if (data && Array.isArray(data.contributions)) {
+          totalContributions = data.total?.lastYear ?? 0;
+          data.contributions.forEach((c) => {
+            daysMap[c.date] = { count: c.count, level: c.level };
+          });
+        }
+      }
+    } catch {
+      // If offline/blocked, daysMap remains empty with 0 count
     }
 
+    // Generate accurate 52-week calendar matching real dates
     const allDays = [];
     for (let i = totalWeeks * 7 - 1; i >= 0; i--) {
       const d = new Date(now);
       d.setDate(d.getDate() - i);
-      const isWeekend = d.getDay() === 0 || d.getDay() === 6;
-      const pseudoVal = Math.abs(Math.sin(hash + i * 13)) * 10;
+      const dateStr = d.toISOString().split("T")[0];
+      const dayRecord = daysMap[dateStr] || { count: 0, level: 0 };
 
-      let count = 0;
-      let level = 0;
-      if (pseudoVal > (isWeekend ? 6.5 : 3.5)) {
-        count = Math.floor((pseudoVal - 3) * 2) + 1;
-        if (count <= 2) level = 1;
-        else if (count <= 5) level = 2;
-        else if (count <= 8) level = 3;
-        else level = 4;
-      }
-
-      totalCount += count;
       allDays.push({
-        date: d.toISOString().split("T")[0],
+        date: dateStr,
         formattedDate: d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }),
-        count: count,
-        level: level,
+        count: dayRecord.count,
+        level: Math.min(4, Math.max(0, dayRecord.level)),
       });
     }
 
-    elements.heatmapTotal.innerHTML = `<span class="heatmap-count">${totalCount.toLocaleString()}</span> contributions in the last year`;
+    elements.heatmapTotal.innerHTML = `<span class="heatmap-count">${totalContributions.toLocaleString()}</span> contributions in the last year`;
 
-    // Render columns
+    // Render 52 week columns
     for (let w = 0; w < totalWeeks; w++) {
       const weekCol = document.createElement("div");
       weekCol.className = "heatmap-week";
@@ -404,7 +420,7 @@
         dayCell.title = `${dayData.count} contributions on ${dayData.formattedDate}`;
 
         dayCell.addEventListener("mouseenter", () => {
-          elements.heatmapHoverInfo.innerHTML = `<strong>${dayData.count}</strong> ${dayData.count === 1 ? 'contribution' : 'contributions'} on ${dayData.formattedDate}`;
+          elements.heatmapHoverInfo.innerHTML = `<strong>${dayData.count}</strong> ${dayData.count === 1 ? "contribution" : "contributions"} on ${dayData.formattedDate}`;
         });
 
         dayCell.addEventListener("mouseleave", () => {
@@ -591,7 +607,106 @@
   }
 
   /* ══════════════════════════════════════════════════════════════════════════
-     10. EVENT LISTENERS & INITIALIZATION
+     10. STEP-BY-STEP INTERACTIVE ONBOARDING TOUR
+     ══════════════════════════════════════════════════════════════════════════ */
+  const TOUR_STEPS = [
+    {
+      target: () => elements.searchForm,
+      title: "1. Spotlight Search Bar",
+      desc: "Type any GitHub username (e.g. torvalds, shadcn, Somesh-Thakur) or click preset pills to instantly explore live developer profiles.",
+      btnText: "Next: Reviewer Hub →",
+      position: "bottom",
+    },
+    {
+      target: () => elements.btnOpenReviewer,
+      title: "2. Reviewer & Evaluator Hub",
+      desc: "Evaluators can open this drawer anytime to inspect task verification checklist, real-time API latency logs, and architecture details.",
+      btnText: "Next: GitHub Repo →",
+      position: "bottom-right",
+    },
+    {
+      target: () => elements.navGithubLink,
+      title: "3. Project Source Code",
+      desc: "Click here to inspect the complete open-source repository on GitHub and explore code details.",
+      btnText: "🚀 Start Exploring",
+      position: "bottom-right",
+    },
+  ];
+
+  function startTour() {
+    state.tourStep = 1;
+    elements.tourOverlay.classList.remove("hidden");
+    renderTourStep();
+  }
+
+  function advanceTour() {
+    if (state.tourStep < TOUR_STEPS.length) {
+      state.tourStep++;
+      renderTourStep();
+    } else {
+      endTour();
+    }
+  }
+
+  function endTour() {
+    state.tourStep = 0;
+    elements.tourOverlay.classList.add("hidden");
+    clearTourHighlights();
+    try {
+      localStorage.setItem(STORAGE_KEY_TOUR, "true");
+    } catch {}
+  }
+
+  function clearTourHighlights() {
+    document.querySelectorAll(".tour-highlight").forEach((el) => el.classList.remove("tour-highlight"));
+  }
+
+  function renderTourStep() {
+    clearTourHighlights();
+    const stepConfig = TOUR_STEPS[state.tourStep - 1];
+    if (!stepConfig) return;
+
+    const targetEl = stepConfig.target();
+    if (!targetEl) return;
+
+    targetEl.classList.add("tour-highlight");
+
+    // Update text
+    elements.tourStepBadge.textContent = `Step ${state.tourStep} of ${TOUR_STEPS.length}`;
+    elements.tourTitle.textContent = stepConfig.title;
+    elements.tourDesc.textContent = stepConfig.desc;
+    elements.btnNextTour.textContent = stepConfig.btnText;
+
+    // Position tooltip relative to target element
+    const rect = targetEl.getBoundingClientRect();
+    const tooltip = elements.tourTooltip;
+    const arrow = elements.tourArrow;
+
+    let top = 0;
+    let left = 0;
+
+    if (stepConfig.position === "bottom") {
+      top = rect.bottom + 16;
+      left = Math.max(16, rect.left + rect.width / 2 - 160);
+      arrow.className = "tour-arrow tour-arrow-top";
+    } else if (stepConfig.position === "bottom-right") {
+      top = rect.bottom + 16;
+      left = Math.min(window.innerWidth - 340, rect.right - 300);
+      arrow.className = "tour-arrow tour-arrow-top";
+    }
+
+    // Boundary protection for mobile
+    if (left + 320 > window.innerWidth - 16) {
+      left = window.innerWidth - 336;
+    }
+    if (left < 16) left = 16;
+
+    tooltip.style.top = `${Math.max(10, top)}px`;
+    tooltip.style.left = `${Math.max(10, left)}px`;
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════════
+     11. EVENT LISTENERS & INITIALIZATION
      ══════════════════════════════════════════════════════════════════════════ */
   function bindEvents() {
     // Form Submit
@@ -668,6 +783,12 @@
       });
     });
 
+    // Tour Events
+    elements.btnStartTour.addEventListener("click", startTour);
+    elements.btnNextTour.addEventListener("click", advanceTour);
+    elements.btnSkipTour.addEventListener("click", endTour);
+    elements.tourBackdrop.addEventListener("click", advanceTour);
+
     // Keyboard Shortcuts: ⌘K / Ctrl+K & Escape
     document.addEventListener("keydown", (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
@@ -677,6 +798,7 @@
       }
       if (e.key === "Escape") {
         closeReviewerDrawer();
+        endTour();
       }
     });
   }
@@ -687,6 +809,16 @@
     bindEvents();
     // Default initial preview: Torvalds
     performSearch("torvalds");
+
+    // Check first-time tour trigger
+    try {
+      const tourSeen = localStorage.getItem(STORAGE_KEY_TOUR);
+      if (!tourSeen) {
+        setTimeout(() => {
+          startTour();
+        }, 600);
+      }
+    } catch {}
   }
 
   // Start when DOM is ready

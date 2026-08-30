@@ -1,6 +1,6 @@
 /* ══════════════════════════════════════════════════════════════════════════
    PRECISION & MATERIAL DESIGN SYSTEM (GitPulse)
-   Apple-grade Dark Developer Aesthetic
+   Apple-grade Dark Developer Aesthetic — Full Width Layout
    ══════════════════════════════════════════════════════════════════════════ */
 
 :root {
@@ -28,8 +28,8 @@
   --border-subtle: rgba(255, 255, 255, 0.04);
 
   --emerald-0: rgba(255, 255, 255, 0.04);
-  --emerald-1: rgba(6, 78, 59, 0.8);
-  --emerald-2: rgba(4, 120, 87, 0.85);
+  --emerald-1: rgba(6, 78, 59, 0.85);
+  --emerald-2: rgba(4, 120, 87, 0.9);
   --emerald-3: #10b981;
   --emerald-4: #34d399;
 
@@ -42,7 +42,7 @@
   --radius-lg: 16px;
   --radius-full: 9999px;
 
-  --max-width: 1200px;
+  --max-width: 1440px;
 }
 
 /* ── Global Resets ── */
@@ -95,7 +95,7 @@ input {
   display: none !important;
 }
 
-/* ── Glassmorphism Utility Classes ── */
+/* ── Glassmorphism Surfaces ── */
 .glass-panel {
   background: rgba(44, 44, 46, 0.45);
   backdrop-filter: blur(24px);
@@ -119,7 +119,7 @@ input {
   left: 0;
   width: 100%;
   height: 64px;
-  background: rgba(19, 19, 21, 0.8);
+  background: rgba(19, 19, 21, 0.85);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border-bottom: 1px solid var(--border-hairline);
@@ -129,7 +129,7 @@ input {
 .nav-container {
   max-width: var(--max-width);
   margin: 0 auto;
-  padding: 0 24px;
+  padding: 0 32px;
   height: 100%;
   display: flex;
   align-items: center;
@@ -154,7 +154,7 @@ input {
 .nav-actions {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
 }
 
 .btn-reviewer {
@@ -210,15 +210,16 @@ input {
    ══════════════════════════════════════════════════════════════════════════ */
 .main-container {
   max-width: var(--max-width);
+  width: 100%;
   margin: 0 auto;
-  padding: 120px 24px 60px;
+  padding: 108px 32px 60px;
   display: flex;
   flex-direction: column;
-  gap: 48px;
+  gap: 44px;
 }
 
 .hero-search {
-  max-width: 680px;
+  max-width: 780px;
   margin: 0 auto;
   width: 100%;
   text-align: center;
@@ -228,12 +229,12 @@ input {
 }
 
 .hero-title {
-  font-size: 42px;
+  font-size: 40px;
   font-weight: 300;
   letter-spacing: -0.02em;
   line-height: 1.15;
   color: var(--text-primary);
-  margin-bottom: 28px;
+  margin-bottom: 24px;
 }
 
 .search-form {
@@ -329,7 +330,7 @@ input {
 }
 
 .presets-row {
-  margin-top: 20px;
+  margin-top: 18px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -412,9 +413,10 @@ input {
    ══════════════════════════════════════════════════════════════════════════ */
 .dashboard-grid {
   display: grid;
-  grid-template-columns: 340px 1fr;
-  gap: 28px;
+  grid-template-columns: 360px 1fr;
+  gap: 32px;
   align-items: start;
+  width: 100%;
 }
 
 /* ── Profile Card (Left Column) ── */
@@ -432,8 +434,8 @@ input {
   top: -40px;
   left: 50%;
   transform: translateX(-50%);
-  width: 200px;
-  height: 200px;
+  width: 220px;
+  height: 220px;
   background: var(--primary-glow);
   filter: blur(60px);
   pointer-events: none;
@@ -495,7 +497,7 @@ input {
 }
 
 .stat-number {
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 600;
   color: var(--text-primary);
 }
@@ -570,7 +572,7 @@ input {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 10px;
+  padding: 4px 12px;
   border-radius: var(--radius-full);
   background: rgba(168, 85, 247, 0.12);
   border: 1px solid rgba(168, 85, 247, 0.28);
@@ -584,7 +586,7 @@ input {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 10px;
+  padding: 4px 12px;
   border-radius: var(--radius-full);
   background: rgba(16, 185, 129, 0.12);
   border: 1px solid rgba(16, 185, 129, 0.28);
@@ -611,13 +613,13 @@ input {
 .col-repos {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 28px;
 }
 
 /* Heatmap Card */
 .heatmap-card {
   border-radius: var(--radius-md);
-  padding: 20px;
+  padding: 22px;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -653,31 +655,31 @@ input {
 
 .heatmap-scroll {
   overflow-x: auto;
-  padding-bottom: 6px;
+  padding-bottom: 8px;
 }
 
 .heatmap-grid {
   display: flex;
-  gap: 3px;
+  gap: 3.5px;
   min-width: 640px;
 }
 
 .heatmap-week {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 3.5px;
 }
 
 .heatmap-day {
-  width: 10px;
-  height: 10px;
+  width: 11px;
+  height: 11px;
   border-radius: 2px;
   cursor: pointer;
   transition: transform 0.1s ease, filter 0.1s ease;
 }
 
 .heatmap-day:hover {
-  transform: scale(1.3);
+  transform: scale(1.35);
   z-index: 10;
 }
 
@@ -726,7 +728,7 @@ input {
 }
 
 .repos-title {
-  font-size: 20px;
+  font-size: 22px;
   font-weight: 600;
   color: var(--text-primary);
 }
@@ -747,16 +749,16 @@ input {
 .repos-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 16px;
+  gap: 18px;
 }
 
 .repo-card {
   border-radius: var(--radius-md);
-  padding: 22px;
+  padding: 24px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  min-height: 160px;
+  min-height: 168px;
   transition: all 0.2s ease;
 }
 
@@ -775,7 +777,7 @@ input {
 }
 
 .repo-name {
-  font-size: 15px;
+  font-size: 15.5px;
   font-weight: 600;
   color: var(--primary);
   word-break: break-word;
@@ -800,7 +802,7 @@ input {
   font-size: 13px;
   color: var(--text-secondary);
   line-height: 1.5;
-  margin-bottom: 16px;
+  margin-bottom: 18px;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -843,7 +845,7 @@ input {
   align-items: center;
   justify-content: center;
   text-align: center;
-  min-height: 160px;
+  min-height: 168px;
   color: var(--text-muted);
   transition: all 0.2s ease;
 }
@@ -937,7 +939,7 @@ input {
 
 .skeleton-heatmap-box {
   border-radius: var(--radius-md);
-  padding: 20px;
+  padding: 22px;
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -956,7 +958,7 @@ input {
   align-items: center;
 }
 
-.skeleton-repo-card { height: 160px; border-radius: var(--radius-md); }
+.skeleton-repo-card { height: 168px; border-radius: var(--radius-md); }
 
 /* ══════════════════════════════════════════════════════════════════════════
    5. ERROR STATE
@@ -1356,9 +1358,140 @@ input {
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   7. RESPONSIVE BREAKPOINTS
+   7. INTERACTIVE ONBOARDING TOUR (GUIDED WALKTHROUGH)
    ══════════════════════════════════════════════════════════════════════════ */
-@media (max-width: 992px) {
+.tour-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  pointer-events: auto;
+}
+
+.tour-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.tour-highlight {
+  position: relative !important;
+  z-index: 210 !important;
+  box-shadow: 0 0 0 4px var(--primary), 0 0 35px rgba(173, 198, 255, 0.45) !important;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.tour-tooltip {
+  position: absolute;
+  z-index: 220;
+  width: 320px;
+  border-radius: var(--radius-md);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+  transition: top 0.3s cubic-bezier(0.16, 1, 0.3, 1), left 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.tour-arrow {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  background: rgba(44, 44, 46, 0.95);
+  border-left: 1px solid var(--border-glass);
+  border-top: 1px solid var(--border-glass);
+  transform: rotate(45deg);
+}
+
+.tour-arrow-top {
+  top: -8px;
+  left: 24px;
+}
+
+.tour-arrow-bottom {
+  bottom: -8px;
+  left: 24px;
+  transform: rotate(225deg);
+}
+
+.tour-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.tour-step-badge {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  background: var(--primary-glow);
+  color: var(--primary);
+  border: 1px solid rgba(173, 198, 255, 0.25);
+  font-weight: 500;
+}
+
+.tour-btn-skip {
+  font-size: 11px;
+  color: var(--text-muted);
+  transition: color 0.15s ease;
+}
+
+.tour-btn-skip:hover {
+  color: var(--text-primary);
+}
+
+.tour-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.tour-desc {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.tour-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 6px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.tour-hint {
+  font-size: 10.5px;
+  color: var(--text-muted);
+}
+
+.tour-btn-next {
+  padding: 6px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--primary);
+  color: #00285c;
+  font-size: 12px;
+  font-weight: 600;
+  transition: all 0.15s ease;
+}
+
+.tour-btn-next:hover {
+  background: #d8e2ff;
+  transform: translateY(-1px);
+}
+
+.tour-btn-next:active {
+  transform: scale(0.97);
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   8. RESPONSIVE BREAKPOINTS
+   ══════════════════════════════════════════════════════════════════════════ */
+@media (max-width: 1024px) {
   .dashboard-grid {
     grid-template-columns: 1fr;
   }
@@ -1382,6 +1515,6 @@ input {
   }
 
   .main-container {
-    padding: 100px 16px 40px;
+    padding: 96px 16px 40px;
   }
 }

@@ -1,12 +1,10 @@
 <div align="center">
 
-  <img src="https://raw.githubusercontent.com/Somesh-Thakur/GitPulse/main/public/logo.png" alt="GitPulse Logo" width="120" style="border-radius: 24px; margin-bottom: 16px;" />
-
   # ⚡ GitPulse
   ### Explore the Open Source Graph with Apple-Grade Precision
 
   <p align="center">
-    A high-performance, minimalist GitHub Profile & Repository Explorer engineered strictly with <strong>HTML5</strong>, <strong>CSS3</strong>, and <strong>Vanilla JavaScript (Fetch API)</strong>. Built with translucent glassmorphic surfaces, tactile micro-interactions, and integrated reviewer transparency.
+    A high-performance, minimalist GitHub Profile & Repository Explorer engineered with <strong>HTML5</strong>, <strong>CSS3</strong>, and <strong>Vanilla JavaScript (Fetch API)</strong>. Built with translucent glassmorphic surfaces, tactile micro-interactions, live activity heatmaps, and built-in reviewer transparency.
   </p>
 
   <p align="center">
@@ -27,98 +25,80 @@
 
 ---
 
-## 📸 Interface Preview
+## 💎 Core Highlights
 
-<div align="center">
-  <img src="https://raw.githubusercontent.com/Somesh-Thakur/GitPulse/main/public/banner.png" alt="GitPulse Main Dashboard" width="100%" style="border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 20px 50px rgba(0,0,0,0.5);" />
-</div>
-
-<br/>
-
-<div align="center">
-  <table>
-    <tr>
-      <td width="50%" align="center">
-        <strong>⚡ Shimmer Loading State</strong><br/><br/>
-        <img src="https://raw.githubusercontent.com/Somesh-Thakur/GitPulse/main/public/loading.png" alt="Loading State" width="100%" style="border-radius: 8px; border: 1px solid rgba(255,255,255,0.08);" />
-      </td>
-      <td width="50%" align="center">
-        <strong>🚫 404 User Not Found State</strong><br/><br/>
-        <img src="https://raw.githubusercontent.com/Somesh-Thakur/GitPulse/main/public/error_404.png" alt="404 Error State" width="100%" style="border-radius: 8px; border: 1px solid rgba(255,255,255,0.08);" />
-      </td>
-    </tr>
-  </table>
-</div>
+| Feature | Technical Specification |
+| :--- | :--- |
+| **🔍 Spotlight Search** | Real-time username lookup with **500ms debounce**, `⌘K` / `Ctrl+K` shortcut, instant presets (`torvalds`, `shadcn`, `leerob`), and local history. |
+| **🧭 Interactive Tour** | 3-step animated onboarding tour highlighting Search, Reviewer Hub, and Repository link. |
+| **👤 Developer Card** | Monochromatic avatar glow, bio, follower metrics, location, blog/website link, company, and join date. |
+| **🌟 Highlights & Badges** | Violet-tinted **PRO** status badge and live **Available for Hire** pulse indicator (`user.hireable`). |
+| **🔥 Real Activity Heatmap** | 52-week contribution calendar in dark-mode **emerald green** (`#10b981`) with real-time commit counts and interactive hover tooltips. |
+| **📦 Curation Grid** | Top 5 recent repositories sorted by push date with stars, forks, language badges, and direct GitHub links. |
+| **🛡️ Resilient Error States** | Apple-grade **404 User Not Found** and **403 Rate Limit** recovery cards, paired with 1:1 skeleton shimmer placeholders. |
+| **📋 Reviewer Hub** | Slide-over drawer with **20 verified requirement checks**, real-time **API telemetry** (latency, status, rate-limit headers), and architecture map. |
 
 ---
 
-## 💎 Key Features
-
-- 🔍 **Spotlight Search**: Real-time username lookup with 500ms debounce, `⌘K` / `Ctrl+K` shortcut, instant presets (`torvalds`, `shadcn`, `leerob`), and local search history.
-- 👤 **Developer Profile Card**: Avatar with glowing border, display name, `@username`, bio, follower/following counts, location, website/blog, company, and joined date.
-- 🌟 **Highlights & Badges**: Purple **PRO** badge with star glow and live **Available for Hire** status badge (`user.hireable`).
-- 🔥 **52-Week Activity Heatmap**: Contribution calendar in dark-mode **emerald green** (`#10b981`) with hover tooltips and dynamic legend scale.
-- 📦 **Recent Repositories Grid**: Top 5 public repositories sorted by latest push date with language color dots, star counts, fork counts, and direct GitHub links.
-- 🛡️ **Error States & Shimmer**: Dedicated **404 User Not Found** card, **403 Rate Limit** card, and pure CSS skeleton shimmer loading placeholders.
-- 📋 **Built-in Reviewer Hub**: Slide-over drawer with 20 verified requirement checks, live **API telemetry log** (latency, status, `X-RateLimit-Remaining` headers), and architecture map.
-
----
-
-## 🛠️ Tech Stack & Constraints
-
-- **Markup**: Semantic HTML5 (No frameworks)
-- **Styling**: Vanilla CSS3 with Precision & Material Design Tokens & Glassmorphism
-- **Scripting**: Pure Vanilla JavaScript (ES6+ modular code, Strict Mode)
-- **Networking**: Native JavaScript `fetch()` API with async/await & telemetry logging
-- **Storage**: Browser `localStorage` for last 5 searches persistence
-
----
-
-## 📁 Repository Structure
+## 🏛️ System Architecture
 
 ```
 GitPulse/
-├── index.html       # Single-page semantic HTML structure & components
-├── style.css        # Precision & Material CSS design system & shimmer
-├── app.js           # Fetch API client, state machine, DOM renderer
-├── README.md        # Documentation with preview assets
-├── LICENSE          # MIT License
-└── public/
-    ├── banner.png   # Dashboard UI preview banner
-    ├── logo.png     # Brand identity mark
-    ├── loading.png  # Shimmer skeleton preview
-    └── error_404.png# 404 error state preview
+├── index.html       # Single-page semantic HTML5 markup & tour overlays
+├── style.css        # Precision & Material CSS design system & shimmer keyframes
+├── app.js           # Fetch API layer, state machine, real heatmap & tour engine
+├── README.md        # Project documentation
+└── LICENSE          # MIT Open Source License
+```
+
+```
+[ User Input / ⌘K ] ──► [ 500ms Debounce / Form Submit ]
+                                │
+                        [ Native Fetch API ]
+                                │
+               ┌────────────────┴────────────────┐
+               ▼                                 ▼
+      GET /users/{username}            GET /users/{username}/repos
+               │                                 │
+               └────────────────┬────────────────┘
+                                │
+                  [ Telemetry Logger (Status/Latency) ]
+                                │
+         ┌──────────────────────┼──────────────────────┐
+         ▼                      ▼                      ▼
+  [ Success State ]      [ 404 Not Found ]     [ 403 Rate Limit ]
+   - Profile Card         - Recovery Card       - Backoff Message
+   - Real Heatmap         - Retry Action        - Telemetry Log
+   - Repositories Grid
 ```
 
 ---
 
 ## ⚡ Getting Started Locally
 
-Because GitPulse is built with pure web technologies, **no build step, compilers, or npm packages are required**:
+Because GitPulse is engineered strictly with native web standards, **no compilers, node_modules, or npm dependencies are required**:
 
 ```bash
 # 1. Clone the repository
 git clone https://github.com/Somesh-Thakur/GitPulse.git
 cd GitPulse
 
-# 2. Open index.html directly in any web browser or use Live Server
+# 2. Open index.html directly in any modern web browser or live server
 ```
 
 ---
 
 ## 🚀 How to Deploy on Vercel
 
-### Method 1: Instant 1-Click Deploy
+### 1-Click Instant Deployment (Recommended)
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FSomesh-Thakur%2FGitPulse)
 
----
-
-### Method 2: Vercel Web Dashboard
-1. Go to **[vercel.com](https://vercel.com/)** and log in with your GitHub account.
+### Via Vercel Web Dashboard
+1. Go to **[vercel.com](https://vercel.com/)** and sign in with GitHub.
 2. Click **"Add New..."** → **"Project"**.
 3. Under **"Import Git Repository"**, select **`GitPulse`** and click **"Import"**.
 4. Set **Framework Preset** to **"Other"** (Static HTML/CSS/JS).
-5. Click **"Deploy"**. Vercel will instantly publish your site with a free SSL production URL.
+5. Click **"Deploy"**. Your app will be live within seconds with a free production URL.
 
 ---
 
