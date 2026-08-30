@@ -15,12 +15,6 @@
     <img src="https://img.shields.io/badge/Dependencies-Zero-3b82f6?style=for-the-badge&logoColor=white&labelColor=131315" alt="Zero Dependencies">
   </p>
 
-  <p align="center">
-    <a href="https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FSomesh-Thakur%2FGitPulse">
-      <img src="https://vercel.com/button" alt="Deploy with Vercel" />
-    </a>
-  </p>
-
 </div>
 
 ---
@@ -85,20 +79,6 @@ cd GitPulse
 
 # 2. Open index.html directly in any modern web browser or live server
 ```
-
----
-
-## 🚀 How to Deploy on Vercel
-
-### 1-Click Instant Deployment (Recommended)
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FSomesh-Thakur%2FGitPulse)
-
-### Via Vercel Web Dashboard
-1. Go to **[vercel.com](https://vercel.com/)** and sign in with GitHub.
-2. Click **"Add New..."** → **"Project"**.
-3. Under **"Import Git Repository"**, select **`GitPulse`** and click **"Import"**.
-4. Set **Framework Preset** to **"Other"** (Static HTML/CSS/JS).
-5. Click **"Deploy"**. Your app will be live within seconds with a free production URL.
 
 ---
 
