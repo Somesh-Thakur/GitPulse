@@ -157,6 +157,39 @@ input {
   gap: 10px;
 }
 
+.btn-dev-profile {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px 5px 6px;
+  border-radius: var(--radius-full);
+  background: rgba(173, 198, 255, 0.08);
+  border: 1px solid rgba(173, 198, 255, 0.2);
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+.btn-dev-profile:hover {
+  background: rgba(173, 198, 255, 0.18);
+  border-color: var(--primary);
+  transform: translateY(-1px);
+}
+
+.dev-avatar {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.dev-name {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11.5px;
+}
+
 .btn-reviewer {
   display: flex;
   align-items: center;

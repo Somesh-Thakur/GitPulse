@@ -801,6 +801,18 @@
         endTour();
       }
     });
+
+    // Kbd badge click & OS adaptation
+    const kbdHint = document.getElementById("kbd-hint");
+    if (kbdHint) {
+      const isMac = (navigator.platform && navigator.platform.toUpperCase().indexOf("MAC") >= 0) || (navigator.userAgent && navigator.userAgent.toUpperCase().indexOf("MAC") >= 0);
+      kbdHint.textContent = isMac ? "⌘K" : "Ctrl K";
+      kbdHint.addEventListener("click", (e) => {
+        e.stopPropagation();
+        elements.searchInput.focus();
+        elements.searchInput.select();
+      });
+    }
   }
 
   // Initialize Application
