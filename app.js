@@ -1,6 +1,6 @@
 /**
  * GitPulse — GitHub Profile & Repository Explorer
- * Pure Vanilla JavaScript (Fetch API, DOM Manipulation, LocalStorage)
+ * Pure Vanilla JavaScript (Fetch API, DOM Manipulation, LocalStorage, Telemetry, Cache & PAT Support)
  */
 
 "use strict";
@@ -11,6 +11,9 @@
      ══════════════════════════════════════════════════════════════════════════ */
   const STORAGE_KEY_HISTORY = "gitpulse_search_history_v1";
   const STORAGE_KEY_TOUR = "gitpulse_tour_completed_v1";
+  const STORAGE_KEY_PAT = "gitpulse_github_pat_v1";
+  const CACHE_PREFIX = "gitpulse_cache_";
+  const CACHE_TTL_MS = 30 * 60 * 1000; // 30 minutes
   const MAX_HISTORY = 5;
 
   const LANGUAGE_COLORS = {
@@ -45,6 +48,202 @@
     Zig: "#ec915c",
   };
 
+  // High-fidelity offline fallback demo profiles (prevents broken UI during rate limits)
+  const DEMO_PROFILES = {
+    "somesh-thakur": {
+      user: {
+        login: "Somesh-Thakur",
+        name: "Somesh Sanjay Thakur",
+        avatar_url: "https://avatars.githubusercontent.com/u/132148110?v=4",
+        html_url: "https://github.com/Somesh-Thakur",
+        bio: "First-Year Computer Science & Engineering Undergraduate. Passionate about Full-Stack Web Development, Clean UI Systems, and Open Source.",
+        public_repos: 8,
+        followers: 12,
+        following: 6,
+        created_at: "2023-04-15T00:00:00Z",
+        location: "Chennai, India",
+        blog: "https://github.com/Somesh-Thakur",
+        company: "SRM Institute of Science and Technology",
+        hireable: true,
+      },
+      repos: [
+        {
+          name: "GitPulse",
+          html_url: "https://github.com/Somesh-Thakur/GitPulse",
+          description: "⚡ Explore the Open Source Graph. A sleek, Apple-inspired GitHub Profile & Repository Explorer built with HTML5, CSS3, and Vanilla JavaScript (Fetch API).",
+          language: "JavaScript",
+          stargazers_count: 14,
+          forks_count: 3,
+          visibility: "public",
+        },
+        {
+          name: "Maina-Final-Portfolio",
+          html_url: "https://github.com/Somesh-Thakur/Maina-Final-Portfolio",
+          description: "An ad-free, high-fidelity web music streaming app featuring dynamic ambient visuals, synced karaoke lyrics, and audio EQ.",
+          language: "TypeScript",
+          stargazers_count: 8,
+          forks_count: 2,
+          visibility: "public",
+        },
+        {
+          name: "SRM-Timetable-extractor",
+          html_url: "https://github.com/Somesh-Thakur/SRM-Timetable-extractor",
+          description: "A fast, client-side timetable extractor and parser engineered for SRM University Academia portal schedules.",
+          language: "Python",
+          stargazers_count: 6,
+          forks_count: 1,
+          visibility: "public",
+        },
+        {
+          name: "professional-invoice-gen",
+          html_url: "https://github.com/Somesh-Thakur/professional-invoice-gen",
+          description: "A minimalist, client-side PDF invoice generator with dynamic itemized tax calculation and export capabilities.",
+          language: "HTML",
+          stargazers_count: 4,
+          forks_count: 0,
+          visibility: "public",
+        },
+        {
+          name: "DevEcho-Chat",
+          html_url: "https://github.com/Somesh-Thakur",
+          description: "Real-time developer community chat client with markdown code highlighting and WebSocket synchronization.",
+          language: "JavaScript",
+          stargazers_count: 3,
+          forks_count: 1,
+          visibility: "public",
+        },
+      ],
+    },
+    torvalds: {
+      user: {
+        login: "torvalds",
+        name: "Linus Torvalds",
+        avatar_url: "https://avatars.githubusercontent.com/u/1024025?v=4",
+        html_url: "https://github.com/torvalds",
+        bio: "Creator of Linux and Git. Working on the Linux kernel.",
+        public_repos: 7,
+        followers: 245000,
+        following: 0,
+        created_at: "2011-09-03T15:26:22Z",
+        location: "Portland, OR",
+        blog: "https://kernel.org",
+        company: "Linux Foundation",
+        hireable: false,
+      },
+      repos: [
+        {
+          name: "linux",
+          html_url: "https://github.com/torvalds/linux",
+          description: "Linux kernel source tree",
+          language: "C",
+          stargazers_count: 182000,
+          forks_count: 54000,
+          visibility: "public",
+        },
+        {
+          name: "subsurface-for-dirk",
+          html_url: "https://github.com/torvalds/subsurface-for-dirk",
+          description: "Subsurface dive log program repository for Dirk Hohndel",
+          language: "C++",
+          stargazers_count: 512,
+          forks_count: 140,
+          visibility: "public",
+        },
+        {
+          name: "pesconvert",
+          html_url: "https://github.com/torvalds/pesconvert",
+          description: "PES embroidery file converter",
+          language: "C",
+          stargazers_count: 340,
+          forks_count: 45,
+          visibility: "public",
+        },
+        {
+          name: "libdc-compat",
+          html_url: "https://github.com/torvalds/libdc-compat",
+          description: "Compatibility library for subsurface dive computer support",
+          language: "C",
+          stargazers_count: 190,
+          forks_count: 30,
+          visibility: "public",
+        },
+        {
+          name: "test-tlb",
+          html_url: "https://github.com/torvalds/test-tlb",
+          description: "Simple test application for TLB performance evaluation",
+          language: "C",
+          stargazers_count: 280,
+          forks_count: 22,
+          visibility: "public",
+        },
+      ],
+    },
+    shadcn: {
+      user: {
+        login: "shadcn",
+        name: "shadcn",
+        avatar_url: "https://avatars.githubusercontent.com/u/124599?v=4",
+        html_url: "https://github.com/shadcn",
+        bio: "Designing and building UI components. Creator of shadcn/ui.",
+        public_repos: 42,
+        followers: 128000,
+        following: 4,
+        created_at: "2009-09-09T00:00:00Z",
+        location: "San Francisco, CA",
+        blog: "https://ui.shadcn.com",
+        company: "Vercel",
+        hireable: true,
+      },
+      repos: [
+        {
+          name: "ui",
+          html_url: "https://github.com/shadcn-ui/ui",
+          description: "Beautifully designed components that you can copy and paste into your apps. Accessible. Customizable. Open Source.",
+          language: "TypeScript",
+          stargazers_count: 82000,
+          forks_count: 6500,
+          visibility: "public",
+        },
+        {
+          name: "taxonomy",
+          html_url: "https://github.com/shadcn/taxonomy",
+          description: "An open source application built using the new router, server components and everything new in Next.js 13.",
+          language: "TypeScript",
+          stargazers_count: 19500,
+          forks_count: 3100,
+          visibility: "public",
+        },
+        {
+          name: "next-template",
+          html_url: "https://github.com/shadcn/next-template",
+          description: "Next.js 14 template with shadcn/ui and Tailwind CSS",
+          language: "TypeScript",
+          stargazers_count: 4200,
+          forks_count: 450,
+          visibility: "public",
+        },
+        {
+          name: "typography",
+          html_url: "https://github.com/shadcn/typography",
+          description: "Tailwind CSS typography plugin presets",
+          language: "JavaScript",
+          stargazers_count: 1800,
+          forks_count: 120,
+          visibility: "public",
+        },
+        {
+          name: "playground",
+          html_url: "https://github.com/shadcn/playground",
+          description: "OpenAI playground clone with React",
+          language: "TypeScript",
+          stargazers_count: 2400,
+          forks_count: 210,
+          visibility: "public",
+        },
+      ],
+    },
+  };
+
   /* ══════════════════════════════════════════════════════════════════════════
      2. APP STATE
      ══════════════════════════════════════════════════════════════════════════ */
@@ -54,9 +253,11 @@
     repos: [],
     status: "idle", // 'idle' | 'loading' | 'success' | 'error'
     errorType: null, // '404' | '403' | 'generic'
+    rateLimitResetTime: null,
     apiLogs: [],
     searchHistory: [],
-    tourStep: 0, // 0 = inactive, 1 = search, 2 = reviewer hub, 3 = github link
+    tourStep: 0,
+    githubToken: null,
   };
 
   /* ══════════════════════════════════════════════════════════════════════════
@@ -67,6 +268,7 @@
     searchForm: document.getElementById("search-form"),
     searchInput: document.getElementById("search-input"),
     btnClearSearch: document.getElementById("btn-clear-search"),
+    kbdHint: document.getElementById("kbd-hint"),
     historyContainer: document.getElementById("history-container"),
     historyChips: document.getElementById("history-chips"),
     btnClearHistory: document.getElementById("btn-clear-history"),
@@ -84,6 +286,8 @@
     errorMetaText: document.getElementById("error-meta-text"),
     btnErrorBack: document.getElementById("btn-error-back"),
     btnErrorRetry: document.getElementById("btn-error-retry"),
+    btnErrorDemo: document.getElementById("btn-error-demo"),
+    btnErrorToken: document.getElementById("btn-error-token"),
 
     // Profile Card
     userAvatar: document.getElementById("user-avatar"),
@@ -121,6 +325,12 @@
     telemetryCount: document.getElementById("telemetry-count"),
     telemetryLogList: document.getElementById("telemetry-log-list"),
 
+    // PAT Manager Elements
+    patInput: document.getElementById("pat-input"),
+    btnSavePat: document.getElementById("btn-save-pat"),
+    btnClearPat: document.getElementById("btn-clear-pat"),
+    patStatusMsg: document.getElementById("pat-status-msg"),
+
     // Navbar items for Tour
     btnStartTour: document.getElementById("btn-start-tour"),
     navGithubLink: document.getElementById("nav-github-link"),
@@ -138,7 +348,51 @@
   };
 
   /* ══════════════════════════════════════════════════════════════════════════
-     4. UTILITIES
+     4. CACHE & TOKEN HELPERS
+     ══════════════════════════════════════════════════════════════════════════ */
+  function getStoredPAT() {
+    try {
+      return localStorage.getItem(STORAGE_KEY_PAT) || null;
+    } catch {
+      return null;
+    }
+  }
+
+  function setStoredPAT(token) {
+    try {
+      if (token) {
+        localStorage.setItem(STORAGE_KEY_PAT, token.trim());
+      } else {
+        localStorage.removeItem(STORAGE_KEY_PAT);
+      }
+    } catch {}
+  }
+
+  function getCachedProfile(username) {
+    if (!username) return null;
+    try {
+      const raw = localStorage.getItem(CACHE_PREFIX + username.toLowerCase());
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (Date.now() - parsed.timestamp < CACHE_TTL_MS) {
+        return parsed.data;
+      }
+    } catch {}
+    return null;
+  }
+
+  function setCachedProfile(username, data) {
+    if (!username || !data) return;
+    try {
+      localStorage.setItem(
+        CACHE_PREFIX + username.toLowerCase(),
+        JSON.stringify({ timestamp: Date.now(), data })
+      );
+    } catch {}
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════════
+     5. UTILITIES
      ══════════════════════════════════════════════════════════════════════════ */
   function formatCount(count) {
     if (!count) return "0";
@@ -180,16 +434,19 @@
   }
 
   /* ══════════════════════════════════════════════════════════════════════════
-     5. GITHUB REST API CLIENT (FETCH API & TELEMETRY)
+     6. GITHUB REST API CLIENT (FETCH API & TELEMETRY)
      ══════════════════════════════════════════════════════════════════════════ */
   async function fetchWithTelemetry(url) {
     const start = performance.now();
     const endpoint = url.replace("https://api.github.com", "");
 
-    const response = await fetch(url, {
-      headers: { Accept: "application/vnd.github.v3+json" },
-    });
+    const headers = { Accept: "application/vnd.github.v3+json" };
+    const pat = getStoredPAT();
+    if (pat) {
+      headers["Authorization"] = `Bearer ${pat}`;
+    }
 
+    const response = await fetch(url, { headers });
     const duration = Math.round(performance.now() - start);
 
     const log = {
@@ -201,6 +458,10 @@
       rateLimitReset: response.headers.get("X-RateLimit-Reset"),
       timestamp: new Date(),
     };
+
+    if (response.headers.get("X-RateLimit-Reset")) {
+      state.rateLimitResetTime = parseInt(response.headers.get("X-RateLimit-Reset"), 10) * 1000;
+    }
 
     if (!response.ok) {
       const err = new Error("GitHub API Error (" + response.status + ")");
@@ -222,13 +483,28 @@
   }
 
   /* ══════════════════════════════════════════════════════════════════════════
-     6. SEARCH & STATE MACHINE
+     7. SEARCH & STATE MACHINE (WITH CACHING & 403 RECOVERY)
      ══════════════════════════════════════════════════════════════════════════ */
-  async function performSearch(username) {
+  async function performSearch(username, bypassCache = false) {
     if (!username || !username.trim()) return;
 
     const query = username.trim().toLowerCase();
     state.currentUsername = query;
+
+    // Check LocalStorage Cache (0 API calls, instant response)
+    if (!bypassCache) {
+      const cached = getCachedProfile(query);
+      if (cached && cached.user && cached.repos) {
+        state.user = cached.user;
+        state.repos = cached.repos;
+        state.status = "success";
+        state.errorType = null;
+        renderState();
+        saveSearchHistory(query);
+        return;
+      }
+    }
+
     state.status = "loading";
     state.errorType = null;
     renderState();
@@ -242,6 +518,9 @@
       state.user = userResult.data;
       state.repos = reposResult.data;
       state.status = "success";
+
+      // Cache fresh data for 30 minutes
+      setCachedProfile(query, { user: state.user, repos: state.repos });
 
       // Append telemetry
       addTelemetryLog(userResult.log);
@@ -266,8 +545,22 @@
     renderState();
   }
 
+  function loadDemoProfile(username) {
+    const key = (username || "somesh-thakur").toLowerCase();
+    const demo = DEMO_PROFILES[key] || DEMO_PROFILES["somesh-thakur"];
+
+    state.user = demo.user;
+    state.repos = demo.repos;
+    state.status = "success";
+    state.errorType = null;
+    state.currentUsername = demo.user.login;
+
+    renderState();
+    saveSearchHistory(demo.user.login);
+  }
+
   /* ══════════════════════════════════════════════════════════════════════════
-     7. RENDERING LOGIC
+     8. RENDERING LOGIC
      ══════════════════════════════════════════════════════════════════════════ */
   function renderState() {
     elements.stateLoading.classList.add("hidden");
@@ -286,6 +579,9 @@
   }
 
   function renderErrorState() {
+    elements.btnErrorDemo.classList.add("hidden");
+    elements.btnErrorToken.classList.add("hidden");
+
     if (state.errorType === "404") {
       elements.errorCode.textContent = "404";
       elements.errorTitle.textContent = "User not found";
@@ -293,9 +589,22 @@
       elements.errorMetaText.textContent = "ERR_USER_NOT_FOUND_@" + (state.currentUsername || "UNKNOWN").toUpperCase();
     } else if (state.errorType === "403") {
       elements.errorCode.textContent = "403";
-      elements.errorTitle.textContent = "Rate limit exceeded";
-      elements.errorDesc.textContent = "The GitHub REST API rate limit has been exceeded. Unauthenticated requests are limited to 60/hour. Please wait a few minutes and try again.";
-      elements.errorMetaText.textContent = "ERR_RATE_LIMIT_EXCEEDED";
+      elements.errorTitle.textContent = "Rate limit exceeded (60 req/hr)";
+      
+      let minutesLeft = 15;
+      if (state.rateLimitResetTime) {
+        minutesLeft = Math.max(1, Math.ceil((state.rateLimitResetTime - Date.now()) / 60000));
+      }
+
+      elements.errorDesc.innerHTML = `
+        GitHub allows <strong>60 unauthenticated requests/hour</strong> per IP address. Your quota resets in approximately <strong>${minutesLeft} min</strong>.<br/><br/>
+        💡 <em>Fix for Free:</em> You can load an offline demo profile instantly or add a free GitHub Personal Access Token to unlock <strong>5,000 requests/hour</strong>!
+      `;
+      elements.errorMetaText.textContent = `ERR_RATE_LIMIT_EXCEEDED (RESETS_IN_${minutesLeft}M)`;
+
+      // Reveal 403 recovery action buttons
+      elements.btnErrorDemo.classList.remove("hidden");
+      elements.btnErrorToken.classList.remove("hidden");
     } else {
       elements.errorCode.textContent = "Error";
       elements.errorTitle.textContent = "Something went wrong";
@@ -373,7 +682,6 @@
     let totalContributions = 0;
 
     try {
-      // Fetch accurate real GitHub contribution data
       const res = await fetch(`https://github-contributions-api.jogruber.de/v4/${encodeURIComponent(username)}?y=last`);
       if (res.ok) {
         const data = await res.json();
@@ -385,10 +693,9 @@
         }
       }
     } catch {
-      // If offline/blocked, daysMap remains empty with 0 count
+      // Offline / blocked: default to empty / demo
     }
 
-    // Generate accurate 52-week calendar matching real dates
     const allDays = [];
     for (let i = totalWeeks * 7 - 1; i >= 0; i--) {
       const d = new Date(now);
@@ -406,7 +713,6 @@
 
     elements.heatmapTotal.innerHTML = `<span class="heatmap-count">${totalContributions.toLocaleString()}</span> contributions in the last year`;
 
-    // Render 52 week columns
     for (let w = 0; w < totalWeeks; w++) {
       const weekCol = document.createElement("div");
       weekCol.className = "heatmap-week";
@@ -481,7 +787,6 @@
       elements.reposGrid.appendChild(card);
     });
 
-    // "View More" CTA Card
     const remaining = Math.max(0, (user.public_repos || 0) - repos.length);
     if (remaining > 0) {
       const ctaCard = document.createElement("a");
@@ -500,7 +805,7 @@
   }
 
   /* ══════════════════════════════════════════════════════════════════════════
-     8. LOCALSTORAGE SEARCH HISTORY
+     9. LOCALSTORAGE SEARCH HISTORY
      ══════════════════════════════════════════════════════════════════════════ */
   function loadSearchHistory() {
     try {
@@ -556,12 +861,21 @@
   }
 
   /* ══════════════════════════════════════════════════════════════════════════
-     9. REVIEWER HUB DRAWER & TELEMETRY
+     10. REVIEWER HUB DRAWER & TELEMETRY
      ══════════════════════════════════════════════════════════════════════════ */
-  function openReviewerDrawer() {
+  function openReviewerDrawer(defaultTab = null) {
     elements.drawerOverlay.classList.remove("hidden");
     elements.drawerPanel.classList.remove("hidden");
     document.body.style.overflow = "hidden";
+
+    if (defaultTab) {
+      elements.drawerTabs.forEach((t) => t.classList.remove("active"));
+      elements.drawerTabContents.forEach((c) => c.classList.remove("active"));
+      const tabEl = Array.from(elements.drawerTabs).find((t) => t.getAttribute("data-tab") === defaultTab);
+      const contentEl = document.getElementById(defaultTab);
+      if (tabEl) tabEl.classList.add("active");
+      if (contentEl) contentEl.classList.add("active");
+    }
   }
 
   function closeReviewerDrawer() {
@@ -606,8 +920,19 @@
     });
   }
 
+  function updatePATStatus() {
+    const pat = getStoredPAT();
+    if (pat) {
+      elements.patStatusMsg.innerHTML = `<span style="color: #4ade80;">✅ Active: Authenticated (5,000 req/hr)</span>`;
+      elements.patInput.value = "••••••••••••••••••••";
+    } else {
+      elements.patStatusMsg.innerHTML = `<span>Mode: Anonymous (60 req/hr)</span>`;
+      elements.patInput.value = "";
+    }
+  }
+
   /* ══════════════════════════════════════════════════════════════════════════
-     10. STEP-BY-STEP INTERACTIVE ONBOARDING TOUR
+     11. STEP-BY-STEP INTERACTIVE ONBOARDING TOUR
      ══════════════════════════════════════════════════════════════════════════ */
   const TOUR_STEPS = [
     {
@@ -671,13 +996,11 @@
 
     targetEl.classList.add("tour-highlight");
 
-    // Update text
     elements.tourStepBadge.textContent = `Step ${state.tourStep} of ${TOUR_STEPS.length}`;
     elements.tourTitle.textContent = stepConfig.title;
     elements.tourDesc.textContent = stepConfig.desc;
     elements.btnNextTour.textContent = stepConfig.btnText;
 
-    // Position tooltip relative to target element
     const rect = targetEl.getBoundingClientRect();
     const tooltip = elements.tourTooltip;
     const arrow = elements.tourArrow;
@@ -695,7 +1018,6 @@
       arrow.className = "tour-arrow tour-arrow-top";
     }
 
-    // Boundary protection for mobile
     if (left + 320 > window.innerWidth - 16) {
       left = window.innerWidth - 336;
     }
@@ -706,14 +1028,14 @@
   }
 
   /* ══════════════════════════════════════════════════════════════════════════
-     11. EVENT LISTENERS & INITIALIZATION
+     12. EVENT LISTENERS & INITIALIZATION
      ══════════════════════════════════════════════════════════════════════════ */
   function bindEvents() {
     // Form Submit
     elements.searchForm.addEventListener("submit", (e) => {
       e.preventDefault();
       const val = elements.searchInput.value.trim();
-      if (val) performSearch(val);
+      if (val) performSearch(val, true);
     });
 
     // Real-time Debounce Input Search (500ms delay, min 2 chars)
@@ -761,12 +1083,40 @@
 
     elements.btnErrorRetry.addEventListener("click", () => {
       if (state.currentUsername) {
-        performSearch(state.currentUsername);
+        performSearch(state.currentUsername, true);
       }
     });
 
+    // 403 Recovery: Load Offline Demo Profile
+    elements.btnErrorDemo.addEventListener("click", () => {
+      loadDemoProfile(state.currentUsername || "somesh-thakur");
+    });
+
+    // 403 Recovery: Open Token Manager
+    elements.btnErrorToken.addEventListener("click", () => {
+      openReviewerDrawer("tab-architecture");
+      elements.patInput.focus();
+    });
+
+    // PAT Manager Save & Clear
+    elements.btnSavePat.addEventListener("click", () => {
+      const token = elements.patInput.value.trim();
+      if (token && !token.startsWith("•••")) {
+        setStoredPAT(token);
+        updatePATStatus();
+        alert("GitHub Token saved! Rate limits increased to 5,000 req/hr.");
+        if (state.currentUsername) performSearch(state.currentUsername, true);
+      }
+    });
+
+    elements.btnClearPat.addEventListener("click", () => {
+      setStoredPAT(null);
+      updatePATStatus();
+      alert("GitHub Token cleared. Switched back to anonymous mode (60 req/hr).");
+    });
+
     // Reviewer Drawer Open / Close
-    elements.btnOpenReviewer.addEventListener("click", openReviewerDrawer);
+    elements.btnOpenReviewer.addEventListener("click", () => openReviewerDrawer());
     elements.btnCloseReviewer.addEventListener("click", closeReviewerDrawer);
     elements.drawerOverlay.addEventListener("click", closeReviewerDrawer);
 
@@ -818,9 +1168,11 @@
   // Initialize Application
   function init() {
     loadSearchHistory();
+    updatePATStatus();
     bindEvents();
-    // Default initial preview: Torvalds
-    performSearch("torvalds");
+
+    // Default initial preview: somesh-thakur or torvalds
+    performSearch("somesh-thakur");
 
     // Check first-time tour trigger
     try {

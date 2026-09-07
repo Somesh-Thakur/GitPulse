@@ -38,11 +38,13 @@
 
 ```
 GitPulse/
-├── index.html       # Single-page semantic HTML5 markup & tour overlays
-├── style.css        # Precision & Material CSS design system & shimmer keyframes
-├── app.js           # Fetch API layer, state machine, real heatmap & tour engine
-├── README.md        # Project documentation
-└── LICENSE          # MIT Open Source License
+├── index.html          # Single-page semantic HTML5 markup & tour overlays
+├── style.css           # Precision & Material CSS design system & shimmer keyframes
+├── app.js              # Fetch API layer, state machine, caching, real heatmap & tour
+├── vercel.json         # Static hosting configuration for Vercel
+├── INTERVIEW_GUIDE.md  # Comprehensive project defense & interview guide
+├── README.md           # Project documentation
+└── LICENSE             # MIT Open Source License
 ```
 
 ```
